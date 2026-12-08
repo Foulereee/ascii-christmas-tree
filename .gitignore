@@ -19,5 +19,10 @@ env/
 .DS_Store
 Thumbs.db
 
-# Rendered output (regenerate with capture_frames.py)
+# Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Rendered output (regenerate with python/capture_frames.py)
 # docs/*.png is intentionally tracked so the README always renders.

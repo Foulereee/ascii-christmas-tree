@@ -1,156 +1,52 @@
-# 🎄 ASCII Christmas Tree — Terminal-Style Holiday Animation in Python
+# 🎄 ASCII Christmas Tree
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![NumPy](https://img.shields.io/badge/NumPy-1.24%2B-013243?logo=numpy&logoColor=white)](https://numpy.org/)
-[![Tkinter](https://img.shields.io/badge/GUI-Tkinter-FF6F00)](https://docs.python.org/3/library/tkinter.html)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+An animated ASCII Christmas tree with tiered growth, snow, ribbon lights, gifts, and a starburst. The Python desktop app and browser animation share the same scene data and 6 × 8 character grid.
 
-A tiny holiday gift: a **live ASCII-art Christmas tree** that grows, lights up, and wishes you
-*Merry Christmas* — rendered entirely from character cells, in real time, at 50 FPS.
-No web server, no browser, no game engine. Just **Python + NumPy + Tkinter**.
+![Full scene with the Merry Christmas greeting](docs/frame-message.png)
 
-`ascii art` · `christmas tree` · `terminal animation` · `python animation` · `tkinter` ·
-`numpy` · `holiday` · `xmas` · `festive` · `character art` · `pixel art`
+## 文件夹
 
-![ASCII Christmas Tree — full scene with greeting](docs/frame-message.png)
+- [`html/`](html/) 包含可离线打开的 [`index.html`](html/index.html)、浏览器渲染代码和构建脚本。
+- [`cloudflare/`](cloudflare/) 包含 Worker 入口和 Wrangler 配置，直接提供同一个 HTML。
+- [`python/`](python/) 包含 NumPy + Tkinter 桌面版、依赖清单和截图脚本。
+- [`docs/`](docs/) 保存动画截图。
 
----
+## HTML
 
-## ✨ Features
+下载仓库后，用浏览器打开 `html/index.html`。页面会自动播放，按空格或点击画面暂停和继续，按 R 或双击画面重播。启用系统的「减少动态效果」时，页面先显示完整画面。
 
-- 🎄 **Fully character-rendered scene** — every pixel is a glyph cell (6×8 px), just like classic terminal art.
-- 🌱 **Animated growth** — the tree grows tier by tier with eased motion (`ease()` smoothstep).
-- 🔴 **Blinking lights & ornaments** — synced to a 0.58 s musical beat with accent flashes on the half-beat.
-- ⭐ **Ray-cast star** on top, 🌟 **gifts** on the floor, and a **rotating perspective floor grid**.
-- 💬 **Greeting message** drawn with a custom 5×7 bitmap font (`MERRY CHRISTMAS 2026`).
-- 🎛️ **Keyboard controls** — pause, replay, quit.
-- 🪶 **Zero heavy dependencies** — only `numpy`; `tkinter` ships with Python.
-- 🖼️ **Deterministic** — a fixed RNG seed (`2026`) means everyone sees the exact same tree.
+## Cloudflare Workers
 
-## 🎬 Preview
-
-| Growing | Lights on |
-|---|---|
-| ![growing](docs/frame-grow.png) | ![lights](docs/frame-lights.png) |
-
-## 🧰 Requirements
-
-| Item | Version | Notes |
-|---|---|---|
-| **Python** | 3.10+ (tested on 3.14.2) | 3.8 may work but is untested |
-| **NumPy** | 1.24+ (tested on 2.5.3) | the only third-party package |
-| **Tkinter** | bundled with Python | on Debian/Ubuntu install `python3-tk` |
-| **Display** | any desktop session | Tkinter needs a real display (no headless SSH) |
-
-> [!NOTE]
-> On Linux, if you get `ModuleNotFoundError: No module named 'tkinter'`,
-> install it with `sudo apt install python3-tk` (Debian/Ubuntu) or
-> `sudo dnf install python3-tkinter` (Fedora).
-
-## 🚀 Quick Start
+在仓库根目录运行以下命令。第一条用于本地预览，第二条将 Worker 部署到已登录的 Cloudflare 账户。
 
 ```bash
-# 1. Clone
-git clone https://github.com/Foulereee/ascii-christmas-tree.git
-cd ascii-christmas-tree
-
-# 2. Install the single dependency
-pip install numpy
-
-# 3. Run
-python christmas_tree.py
+npx wrangler dev --config cloudflare/wrangler.jsonc
+npx wrangler deploy --config cloudflare/wrangler.jsonc
 ```
 
-A 576×688 window titled **“Christmas Tree · ASCII Winter”** opens and starts the animation immediately.
+首次部署时可用 `npx wrangler login` 登录。Wrangler 会将共享的 `html/index.html` 随 Worker 打包。 [Wrangler 文档](https://developers.cloudflare.com/workers/wrangler/)
 
-### Controls
+## Python 桌面版
 
-| Key | Action |
-|---|---|
-| `Space` | Pause / resume |
-| `R` or `Shift+R` | Replay from the beginning |
-| `Esc` | Quit |
-
-## 🔧 Customize
-
-Open `christmas_tree.py` and change the constants at the top:
-
-```python
-MESSAGE      = "MERRY CHRISTMAS 2026"   # greeting text (A–Z, 0, 2, 6 and punctuation only)
-FPS          = 50                       # frame rate
-PLAYBACK_RATE = 1.24                    # animation speed multiplier
-WIDTH, SCENE_HEIGHT = 576, 688          # window size in pixels
-CELL_W, CELL_H = 6, 8                   # glyph cell size
-```
-
-- **Want another greeting?** Edit `MESSAGE`. Letters must exist in the `GLYPHS` bitmap dictionary —
-  it covers `A C E H I M R S T W X O`, digits `0 2 6`, and the symbols `. : - + * = # % @ & x o`.
-- **Want a bigger tree?** Raise `WIDTH` / `SCENE_HEIGHT`; the renderer rescales through
-  `source_rows` / `source_cols`.
-- **Want different colours?** Tune `GOLD`, `NEEDLES`, `GARLAND`, `LIGHT`, `ORNAMENT`, `GIFT`.
-
-## 🖼️ Regenerating the screenshots
-
-`capture_frames.py` renders three still frames without opening a window (useful for CI or docs):
+使用 Python 3.10 或更新版本。在仓库根目录安装依赖并运行。
 
 ```bash
-python capture_frames.py
-# -> docs/frame-grow.png, docs/frame-lights.png, docs/frame-message.png
+python -m pip install -r python/requirements.txt
+python python/christmas_tree.py
 ```
 
-## 🏗️ How it works
+桌面版使用 Tkinter 开窗。Linux 若缺少 Tkinter，可安装系统的 `python3-tk` 软件包。空格暂停或继续，R 重播，Esc 退出。
 
-1. `Renderer.__init__` seeds `numpy.random.default_rng(2026)` and builds a `Points` scene:
-   branch needles, garland spirals, lights, ornaments and gifts.
-2. Each frame, `render(elapsed)` projects the 3-D points to screen space, buckets them into
-   character cells, and shades the floor grid with an 18°/s rotation.
-3. The scene is quantised into a `(ROWS, COLS, 3)` `uint8` buffer.
-4. Tkinter pushes that buffer straight into a `PhotoImage` as a raw **PPM (P6)** stream —
-   the fastest way to blit pixels from NumPy into Tk without extra libraries.
+## 修改和重新构建
 
-## 📁 Project layout
-
-```
-ascii-christmas-tree/
-├── christmas_tree.py    # the animation (single file, ~670 lines)
-├── capture_frames.py    # headless screenshot helper
-├── docs/                # README screenshots
-├── LICENSE              # MIT
-└── README.md
-```
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome — especially new glyphs, extra scenes (snow, reindeer),
-or a CLI flag to override `MESSAGE` without editing the source.
-
-## 📄 License
-
-Released under the **MIT License** — see [LICENSE](LICENSE).
-Copyright © 2026 **Foulereee**.
-
----
-
-## 中文说明
-
-一个用 **Python + NumPy + Tkinter** 写的**字符画圣诞树动画**：树从底部逐层生长、彩灯按节拍闪烁、
-顶部星星放射光线、地面是旋转的透视网格，最后用 5×7 点阵字显示 `MERRY CHRISTMAS 2026`。
-全部由 **6×8 像素的字符格子** 实时渲染，50 FPS，单文件运行。
-
-**环境要求**：Python 3.10+、NumPy 1.24+、Tkinter（Python 自带；Linux 需 `apt install python3-tk`）、
-需要图形桌面（不支持纯命令行 SSH）。
-
-**运行**：
+树的几何、颜色、时间和贺词定义在 `python/christmas_tree.py`。编辑 `MESSAGE` 时使用该文件 `GLYPHS` 中定义的字符。修改 Python 场景或 `html/scene.js` 后，在仓库根目录重新生成 HTML。Worker 会在下次打包时使用新的页面。
 
 ```bash
-pip install numpy
-python christmas_tree.py
+python html/build.py
 ```
 
-**按键**：`空格` 暂停/继续，`R` 重播，`Esc` 退出。
+安装 Pillow 后可用 `python python/capture_frames.py` 重新生成 `docs/` 的截图。
 
-**自定义**：修改文件顶部的 `MESSAGE`（祝福语）、`FPS`、`PLAYBACK_RATE`、`WIDTH/SCENE_HEIGHT` 即可。
+## License
 
-**关键词**：字符画圣诞树 / 圣诞树动画 / Python 圣诞树 / 终端艺术 / 点阵字 / 节日祝福 /
-ASCII art / Christmas tree / terminal animation / Tkinter / NumPy。
+[MIT](LICENSE) © 2026 Foulereee

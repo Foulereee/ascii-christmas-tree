@@ -2,7 +2,6 @@
 
 import math
 import time
-import tkinter as tk
 
 import numpy as np
 
@@ -607,6 +606,8 @@ class Renderer:
 
 class Window:
     def __init__(self):
+        import tkinter as tk
+
         root = tk.Tk()
         root.title("Christmas Tree · ASCII Winter")
         root.configure(bg="#080f17")
